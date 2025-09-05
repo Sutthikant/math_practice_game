@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Quest Adventure</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 90%;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #ffd700, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #ffd700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        .question-container {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 30px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .question {
+            font-size: 1.4em;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .answers {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .answer-btn {
+            background: linear-gradient(45deg, #4facfe, #00f2fe);
+            border: none;
+            color: white;
+            padding: 15px 20px;
+            font-size: 1.1em;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(79, 172, 254, 0.4);
+            border: 2px solid transparent;
+        }
+
+        .answer-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(79, 172, 254, 0.6);
+            background: linear-gradient(45deg, #00f2fe, #4facfe);
+        }
+
+        .answer-btn.correct {
+            background: linear-gradient(45deg, #56ab2f, #a8e6cf);
+            animation: correctPulse 0.6s ease;
+        }
+
+        .answer-btn.incorrect {
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes correctPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #ffd700, #ff6b6b);
+            transition: width 0.3s ease;
+            border-radius: 5px;
+        }
+
+        .start-screen, .result-screen {
+            text-align: center;
+        }
+
+        .level-badge {
+            display: inline-block;
+            background: linear-gradient(45deg, #ff6b6b, #ffd700);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin: 10px;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .start-btn, .restart-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ffd700);
+            border: none;
+            color: white;
+            padding: 15px 40px;
+            font-size: 1.3em;
+            border-radius: 25px;
+            cursor: pointer;
+            margin: 20px 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        .start-btn:hover, .restart-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.6);
+        }
+
+        .feedback {
+            margin: 15px 0;
+            font-size: 1.2em;
+            font-weight: bold;
+            min-height: 30px;
+        }
+
+        .correct-feedback {
+            color: #4ade80;
+            text-shadow: 0 0 10px rgba(74, 222, 128, 0.5);
+        }
+
+        .incorrect-feedback {
+            color: #f87171;
+            text-shadow: 0 0 10px rgba(248, 113, 113, 0.5);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .chapter-info {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        table th, table td {
+            padding: 8px;
+            border: 1px solid rgba(255,255,255,0.3);
+            text-align: left;
+        }
+
+        table th {
+            background: rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- Start Screen -->
+        <div id="startScreen" class="start-screen">
+            <h1>🎮 Math Quest Adventure</h1>
+            <p class="subtitle">การผจญภัยคณิตศาสตร์ที่น่าตื่นเต้น!</p>
+            <div class="chapter-info">
+                <p>📚 ครอบคลุมเนื้อหาคณิตศาสตร์ ม.ต้น ทุกบท</p>
+                <p>🎯 20 คำถาม | 🏆 เก็บคะแนนและเลเวล</p>
+            </div>
+            <button class="start-btn" onclick="startGame()">🚀 เริ่มเกม</button>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="gameScreen" class="hidden">
+            <h1>🎮 Math Quest</h1>
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-value" id="score">0</div>
+                    <div>คะแนน</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="level">1</div>
+                    <div>เลเวล</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="questionNum">1</div>
+                    <div>ข้อที่</div>
+                </div>
+            </div>
+            
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+
+            <div class="question-container">
+                <div class="chapter-info" id="chapterInfo"></div>
+                <div class="question" id="question"></div>
+                <div class="answers" id="answers"></div>
+                <div class="feedback" id="feedback"></div>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="resultScreen" class="hidden result-screen">
+            <h1>🎉 เกมจบแล้ว!</h1>
+            <div class="level-badge" id="finalLevel"></div>
+            <div style="margin: 20px 0;">
+                <div class="stat-value" id="finalScore" style="font-size: 3em;"></div>
+                <div style="font-size: 1.5em; margin: 10px 0;">คะแนนรวม</div>
+            </div>
+            <div id="performanceText" style="font-size: 1.2em; margin: 20px 0;"></div>
+
+            <!-- ตารางสรุป -->
+            <div style="max-height:300px; overflow-y:auto; margin:20px 0;">
+                <table id="summaryTable">
+                    <thead>
+                        <tr>
+                            <th>คำถาม</th>
+                            <th>คำตอบที่เลือก</th>
+                            <th>คำตอบที่ถูก</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <button class="restart-btn" onclick="restartGame()">🔄 เล่นใหม่</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { chapter: "จำนวนและการคำนวณพื้นฐาน", question: "48 + 36 = ?", answers: ["84", "74", "94", "64"], correct: 0 },
+            { chapter: "จำนวนและการคำนวณพื้นฐาน", question: "120 - 75 = ?", answers: ["45", "55", "35", "65"], correct: 0 },
+            { chapter: "จำนวนและการคำนวณพื้นฐาน", question: "15 × 8 = ?", answers: ["120", "110", "130", "100"], correct: 0 },
+            { chapter: "จำนวนและการคำนวณพื้นฐาน", question: "96 ÷ 12 = ?", answers: ["8", "6", "10", "7"], correct: 0 },
+            { chapter: "เศษส่วนและทศนิยม", question: "1/2 + 2/3 = ?", answers: ["7/6", "3/5", "5/6", "4/6"], correct: 0 },
+            { chapter: "เศษส่วนและทศนิยม", question: "5/6 - 1/4 = ?", answers: ["7/12", "4/10", "5/10", "6/12"], correct: 0 },
+            { chapter: "เศษส่วนและทศนิยม", question: "0.75 × 0.2 = ?", answers: ["0.15", "0.95", "0.55", "0.25"], correct: 0 },
+            { chapter: "เศษส่วนและทศนิยม", question: "4.8 ÷ 0.6 = ?", answers: ["8", "6", "10", "7.2"], correct: 0 },
+            { chapter: "อัตราส่วนและร้อยละ", question: "อัตราส่วนของ 10 ต่อ 15 (ตัดทอนแล้ว) = ?", answers: ["2:3", "3:4", "1:2", "3:5"], correct: 0 },
+            { chapter: "อัตราส่วนและร้อยละ", question: "10% ของ 250 = ?", answers: ["25", "35", "15", "30"], correct: 0 },
+            { chapter: "อัตราส่วนและร้อยละ", question: "หนังสือ 200 บาท ลด 15% เหลือกี่บาท?", answers: ["170", "180", "160", "185"], correct: 0 },
+            { chapter: "โจทย์ปัญหาเชิงประยุกต์", question: "ดินสอแท่งละ 7 บาท ซื้อ 12 แท่ง จ่ายเงินกี่บาท?", answers: ["84", "74", "94", "64"], correct: 0 },
+            { chapter: "โจทย์ปัญหาเชิงประยุกต์", question: "รถวิ่ง 60 กม./ชม. เป็นเวลา 3 ชม. วิ่งได้กี่กม.?", answers: ["180", "160", "200", "240"], correct: 0 },
+            { chapter: "เรขาคณิตพื้นฐาน", question: "สี่เหลี่ยมผืนผ้า ยาว 9 ซม. กว้าง 6 ซม. พื้นที่ = ?", answers: ["54 ตร.ซม.", "30 ตร.ซม.", "45 ตร.ซม.", "36 ตร.ซม."], correct: 0 },
+            { chapter: "เรขาคณิตพื้นฐาน", question: "สามเหลี่ยม ฐาน 8 ซม. สูง 5 ซม. พื้นที่ = ?", answers: ["20 ตร.ซม.", "40 ตร.ซม.", "13 ตร.ซม.", "16 ตร.ซม."], correct: 0 },
+            { chapter: "เรขาคณิตพื้นฐาน", question: "วงกลมรัศมี 7 ซม. พื้นที่ = ? (π = 22/7)", answers: ["154 ตร.ซม.", "44 ตร.ซม.", "22 ตร.ซม.", "308 ตร.ซม."], correct: 0 },
+            { chapter: "การวัด", question: "น้ำ 4.5 ลิตร บรรจุขวดละ 1.5 ลิตร ได้กี่ขวด?", answers: ["3", "4", "2", "5"], correct: 0 },
+            { chapter: "สถิติและข้อมูล", question: "คะแนน 8, 10, 7, 9, 6 ค่าเฉลี่ย = ?", answers: ["8", "7", "9", "8.5"], correct: 0 },
+            { chapter: "สถิติและข้อมูล", question: "ข้อมูล {2, 4, 6, 6, 8} ค่าฐานนิยม (Mode) = ?", answers: ["6", "5", "4", "8"], correct: 0 },
+            { chapter: "ความน่าจะเป็น", question: "ลูกแก้วแดง 4 ฟ้า 6 รวม 10 ลูก หยิบ 1 ลูก ความเป็นไปได้ที่จะหยิบได้สีแดง = ?", answers: ["4/10", "6/10", "1/2", "3/5"], correct: 0 }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let level = 1;
+        let gameQuestions = [];
+        let answered = false;
+        let answersSummary = [];
+
+        function shuffleAnswers(q) {
+            // สุ่มลำดับ answers และปรับ correct
+            const answers = q.answers.map((ans, idx) => ({ ans, idx }));
+            for (let i = answers.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [answers[i], answers[j]] = [answers[j], answers[i]];
+            }
+            const newAnswers = answers.map(a => a.ans);
+            const newCorrect = answers.findIndex(a => a.idx === q.correct);
+            return {
+                ...q,
+                answers: newAnswers,
+                correct: newCorrect
+            };
+        }
+
+        function startGame() {
+            gameQuestions = [...questions].sort(() => Math.random() - 0.5).slice(0, 20)
+                .map(q => shuffleAnswers(q));
+            currentQuestion = 0;
+            score = 0;
+            level = 1;
+            answered = false;
+            answersSummary = [];
+
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = gameQuestions[currentQuestion];
+            document.getElementById('questionNum').textContent = currentQuestion + 1;
+            document.getElementById('score').textContent = score;
+            document.getElementById('level').textContent = level;
+            document.getElementById('chapterInfo').textContent = `📖 ${q.chapter}`;
+            document.getElementById('question').textContent = q.question;
+            document.getElementById('feedback').textContent = '';
+            document.getElementById('progressBar').style.width = ((currentQuestion) / gameQuestions.length) * 100 + '%';
+
+            const answersDiv = document.getElementById('answers');
+            answersDiv.innerHTML = '';
+            q.answers.forEach((answer, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.textContent = answer;
+                btn.onclick = () => selectAnswer(index);
+                answersDiv.appendChild(btn);
+            });
+            answered = false;
+        }
+
+        function selectAnswer(selectedIndex) {
+            if (answered) return;
+            answered = true;
+
+            const q = gameQuestions[currentQuestion];
+            const buttons = document.querySelectorAll('.answer-btn');
+            const feedbackDiv = document.getElementById('feedback');
+
+            let chosenAnswer = q.answers[selectedIndex];
+            let correctAnswer = q.answers[q.correct];
+
+            if (selectedIndex === q.correct) {
+                buttons[selectedIndex].classList.add('correct');
+                score += 10 * level;
+                feedbackDiv.textContent = '🎉 ถูกต้อง! ยอดเยี่ยม!';
+                feedbackDiv.className = 'feedback correct-feedback';
+                if ((currentQuestion + 1) % 5 === 0) level++;
+            } else {
+                buttons[selectedIndex].classList.add('incorrect');
+                buttons[q.correct].classList.add('correct');
+                feedbackDiv.textContent = `❌ ไม่ถูกต้อง คำตอบที่ถูกคือ: ${correctAnswer}`;
+                feedbackDiv.className = 'feedback incorrect-feedback';
+            }
+
+            answersSummary.push({
+                question: q.question,
+                chosen: chosenAnswer,
+                correct: correctAnswer
+            });
+
+            document.getElementById('score').textContent = score;
+            document.getElementById('level').textContent = level;
+
+            setTimeout(() => {
+                currentQuestion++;
+                if (currentQuestion < gameQuestions.length) {
+                    showQuestion();
+                } else {
+                    showResults();
+                }
+            }, 2000);
+        }
+
+        function showResults() {
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.remove('hidden');
+
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('finalLevel').textContent = `เลเวล ${level}`;
+
+            let performance = '';
+            if (score >= 300) performance = '🏆 เก่งมาก! คุณเป็นอัจฉริยะทางคณิตศาสตร์!';
+            else if (score >= 200) performance = '🥉 ดีมาก! คุณมีความเข้าใจคณิตศาสตร์เป็นอย่างดี';
+            else if (score >= 100) performance = '👍 ดี! ควรทบทวนเพิ่มเติมในบางหัวข้อ';
+            else performance = '💪 ต้องฝึกฝนเพิ่มเติม แต่อย่าท้อแท้!';
+            document.getElementById('performanceText').textContent = performance;
+
+            const tbody = document.querySelector("#summaryTable tbody");
+            tbody.innerHTML = "";
+            answersSummary.forEach((item, i) => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td>${i + 1}. ${item.question}</td>
+                    <td style="color:${item.chosen === item.correct ? '#4ade80' : '#f87171'}">${item.chosen}</td>
+                    <td style="color:#ffd700">${item.correct}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function restartGame() {
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('startScreen').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
